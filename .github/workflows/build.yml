@@ -1,3 +1,25 @@
-- name: Extract project ZIP
-  run: |
-    unzip -o "Sentinels-vs-Raiders-free-main (1).zip" -d extracted
+
+name: Extract Android Project
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          unzip -o "Sentinels-vs-Raiders-free-main (1).zip" -d extracted
+
+      - name: Check extracted files
+        run: |
+          echo "Project extracted successfully"
+          find extracted -maxdepth 3 -type f | head -100
