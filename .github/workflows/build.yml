@@ -1,11 +1,14 @@
 
-name: Extract Android Project
+name: Extract and Save Project
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   extract:
@@ -19,7 +22,27 @@ jobs:
         run: |
           unzip -o "Sentinels-vs-Raiders-free-main (1).zip" -d extracted
 
-      - name: Check extracted files
+      - name: Prepare project folder
         run: |
-          echo "Project extracted successfully"
-          find extracted -maxdepth 3 -type f | head -100
+          mkdir -p Sentinels-vs-Raiders-free-main
+          count=$(find extracted -mindepth 1 -maxdepth 1 | wc -l)
+          root="extracted"
+
+          if [ "$count" -eq 1 ]; then
+            item=$(find extracted -mindepth 1 -maxdepth 1 | head -1)
+            if [ -d "$item" ]; then
+              root="$item"
+            fi
+          fi
+
+          cp -a "$root"/. Sentinels-vs-Raiders-free-main/
+
+      - name: Save extracted files to GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Sentinels-vs-Raiders-free-main
+          if ! git diff --cached --quiet; then
+            git commit -m "Add extracted project files"
+            git push
+          fi
